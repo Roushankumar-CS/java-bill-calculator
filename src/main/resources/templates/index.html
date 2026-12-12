@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{calc.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('calculator')}"></header>
+<main class="container">
+    <section class="page-header">
+        <h1 th:text="#{calc.title}">Indian Electricity Bill Calculator</h1>
+        <p class="subtitle" th:text="#{calc.subtitle}">Illustrative multi-state tariff calculator with slabs, fixed/demand charges, FPPCA, subsidies, and ToD.</p>
+    </section>
+
+    <section class="card">
+        <form th:action="@{/calculate}" th:object="${billForm}" method="post" novalidate>
+            <div class="error-banner" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</p>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="stateId" th:text="#{calc.state}">State / Tariff Preset</label>
+                    <select id="stateId" th:field="*{stateId}" onchange="toggleCustomTariff()">
+                        <option th:each="st : ${states}" th:value="${st.id}" th:text="${st.name}">Delhi</option>
+                        <option value="custom" th:text="#{calc.customOption}">Custom Tariff (Edit in browser)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="category" th:text="#{calc.category}">Consumer Category</label>
+                    <select id="category" th:field="*{category}" onchange="toggleTouPanel()">
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}">Domestic (LT)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="billingPeriod" th:text="#{calc.period}">Billing Period</label>
+                    <select id="billingPeriod" th:field="*{billingPeriod}">
+                        <option th:each="bp : ${billingPeriods}" th:value="${bp}" th:text="${bp.displayName}">Monthly</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sanctionedLoadKw">
+                        <span th:text="#{calc.load}">Sanctioned Load (kW)</span>
+                        <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.load}" aria-label="Sanctioned load info">?</span>
+                    </label>
+                    <input id="sanctionedLoadKw" type="number" step="0.1" min="0.1" max="1000" th:field="*{sanctionedLoadKw}">
+                    <div class="field-error" th:if="${#fields.hasErrors('sanctionedLoadKw')}" th:errors="*{sanctionedLoadKw}"></div>
+                </div>
+            </div>
+
+            <div class="form-group" id="touToggleRow">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="useTou" th:field="*{useTou}" onchange="toggleTouInputs()">
+                    <span th:text="#{calc.touLabel}">Use Time-of-Day (ToD) period units (Commercial / Small Industry)</span>
+                    <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.tod}" aria-label="ToD info">?</span>
+                </label>
+                <div class="field-error" th:if="${#fields.hasErrors('useTou')}" th:errors="*{useTou}"></div>
+            </div>
+
+            <div class="form-group" id="regularUnitsGroup">
+                <label for="units" th:text="#{calc.units}">Units Consumed (kWh)</label>
+                <div class="input-row">
+                    <input id="units"
+                           type="number"
+                           th:field="*{units}"
+                           min="0"
+                           max="100000"
+                           step="1"
+                           inputmode="numeric"
+                           placeholder="e.g. 250">
+                    <button type="submit" class="btn-primary" th:text="#{calc.submit}">Calculate Bill</button>
+                </div>
+                <p class="hint" th:text="#{calc.unitsHint}">Enter a whole number between 0 and 100,000 kWh.</p>
+                <div class="error-banner" role="alert" th:if="${#fields.hasErrors('units')}">
+                    <span th:errors="*{units}">Invalid units</span>
+                </div>
+            </div>
+
+            <div class="subpanel" id="touInputsGroup" style="display:none;">
+                <h3>Time-of-Day Units (kWh)</h3>
+                <div class="form-grid three-col">
+                    <div class="form-group">
+                        <label for="peakUnits">Peak Units</label>
+                        <input id="peakUnits" type="number" min="0" max="100000" th:field="*{peakUnits}">
+                    </div>
+                    <div class="form-group">
+                        <label for="normalUnits">Normal Units</label>
+                        <input id="normalUnits" type="number" min="0" max="100000" th:field="*{normalUnits}">
+                    </div>
+                    <div class="form-group">
+                        <label for="offPeakUnits">Off-Peak Units</label>
+                        <input id="offPeakUnits" type="number" min="0" max="100000" th:field="*{offPeakUnits}">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" th:text="#{calc.submit}">Calculate Bill</button>
+            </div>
+
+            <div class="subpanel" id="customTariffPanel" style="display:none;">
+                <h3>Custom Tariff (This Calculation Only)</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="customFixedChargeType">Fixed Charge Type</label>
+                        <select id="customFixedChargeType" th:field="*{customFixedChargeType}">
+                            <option value="FLAT">Flat / month</option>
+                            <option value="PER_KW">Per kW / month</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="customFixedCharge">Fixed Charge (Rs)</label>
+                        <input id="customFixedCharge" type="number" step="0.01" min="0" th:field="*{customFixedCharge}">
+                    </div>
+                    <div class="form-group">
+                        <label for="customFppcaPaise">FPPCA (paise/unit)</label>
+                        <input id="customFppcaPaise" type="number" step="0.01" th:field="*{customFppcaPaise}">
+                    </div>
+                    <div class="form-group">
+                        <label for="customDutyPercent">Electricity Duty (%)</label>
+                        <input id="customDutyPercent" type="number" step="0.01" min="0" th:field="*{customDutyPercent}">
+                    </div>
+                    <div class="form-group">
+                        <label for="customMeterRent">Meter Rent (Rs)</label>
+                        <input id="customMeterRent" type="number" step="0.01" min="0" th:field="*{customMeterRent}">
+                    </div>
+                    <div class="form-group">
+                        <label for="customFreeUnits">Free Units Subsidy</label>
+                        <input id="customFreeUnits" type="number" min="0" th:field="*{customFreeUnits}">
+                    </div>
+                </div>
+
+                <h4>Slabs (leave last slab Units blank for "above")</h4>
+                <div id="customSlabsContainer">
+                    <div class="slab-row" th:each="slab, stat : *{customSlabs}">
+                        <input type="text" th:field="*{customSlabs[__${stat.index}__].name}" placeholder="Slab name">
+                        <input type="number" min="1" th:field="*{customSlabs[__${stat.index}__].units}" placeholder="Units cap (blank=∞)">
+                        <input type="number" step="0.01" min="0" th:field="*{customSlabs[__${stat.index}__].rate}" placeholder="Rate (Rs)">
+                    </div>
+                </div>
+                <button type="button" class="btn-secondary" onclick="addSlabRow()">+ Add Slab</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card result-card" th:if="${bill != null}">
+        <div class="result-header">
+            <div>
+                <span class="eyebrow" th:text="${bill.stateName + ' • ' + bill.category.displayName + ' • ' + bill.billingPeriod.displayName}">Delhi</span>
+                <h2>For <span th:text="${bill.units}">250</span> kWh (<span th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.effectiveRatePerUnit, 1, 2) + '/unit'}">Rs 4.61/unit</span>)</h2>
+            </div>
+            <div class="total-badge">
+                <span class="total-label">Total Bill</span>
+                <strong class="total-value" th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.totalBill, 1, 2)}">Rs 1152.50</strong>
+            </div>
+        </div>
+
+        <p class="explanation-box" th:text="${bill.explanation}"></p>
+
+        <div class="action-row"
+             id="billShareData"
+             th:attr="data-state=${bill.stateName},
+                      data-category=${bill.category.displayName},
+                      data-units=${bill.units},
+                      data-total=${#numbers.formatDecimal(bill.totalBill, 1, 2)},
+                      data-currency=${bill.currency},
+                      data-summary=${'Electricity Bill Estimate (' + bill.stateName + ', ' + bill.category.displayName + ', ' + bill.units + ' kWh): ' + bill.currency + ' ' + #numbers.formatDecimal(bill.totalBill, 1, 2) + ' | Energy: ' + bill.currency + ' ' + #numbers.formatDecimal(bill.netEnergyCharge, 1, 2) + ' | Fixed: ' + bill.currency + ' ' + #numbers.formatDecimal(bill.fixedCharge, 1, 2) + ' | Duty: ' + bill.currency + ' ' + #numbers.formatDecimal(bill.electricityDuty, 1, 2)}">
+            <form th:action="@{/bill/pdf}" th:object="${billForm}" method="post" style="display:inline;">
+                <input type="hidden" th:field="*{stateId}">
+                <input type="hidden" th:field="*{category}">
+                <input type="hidden" th:field="*{billingPeriod}">
+                <input type="hidden" th:field="*{sanctionedLoadKw}">
+                <input type="hidden" th:field="*{units}">
+                <input type="hidden" th:field="*{useTou}">
+                <input type="hidden" th:field="*{peakUnits}">
+                <input type="hidden" th:field="*{normalUnits}">
+                <input type="hidden" th:field="*{offPeakUnits}">
+                <input type="hidden" th:field="*{customFixedChargeType}">
+                <input type="hidden" th:field="*{customFixedCharge}">
+                <input type="hidden" th:field="*{customFppcaPaise}">
+                <input type="hidden" th:field="*{customDutyPercent}">
+                <input type="hidden" th:field="*{customMeterRent}">
+                <input type="hidden" th:field="*{customOtherCharges}">
+                <input type="hidden" th:field="*{customRoundToNearestRupee}">
+                <input type="hidden" th:field="*{customFreeUnits}">
+                <input type="hidden" th:field="*{customFreeUnitsMaxConsumption}">
+                <input type="hidden" th:field="*{customFlatDiscount}">
+                <th:block th:each="slab, stat : *{customSlabs}">
+                    <input type="hidden" th:field="*{customSlabs[__${stat.index}__].name}">
+                    <input type="hidden" th:field="*{customSlabs[__${stat.index}__].units}">
+                    <input type="hidden" th:field="*{customSlabs[__${stat.index}__].rate}">
+                </th:block>
+                <button type="submit" class="btn-secondary" th:text="#{calc.downloadPdf}">Download PDF</button>
+            </form>
+            <button type="button" class="btn-secondary" onclick="copyBillSummary(this)" th:text="#{calc.copySummary}">Copy Summary</button>
+            <a class="btn-secondary"
+               target="_blank"
+               rel="noopener noreferrer"
+               th:href="${'https://wa.me/?text=' + #uris.escapeQueryParam('Electricity Bill Estimate (' + bill.stateName + ', ' + bill.units + ' kWh): ' + bill.currency + ' ' + #numbers.formatDecimal(bill.totalBill, 1, 2))}"
+               th:text="#{calc.whatsappShare}">WhatsApp Share</a>
+        </div>
+
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(bill.lines)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Slab</th>
+                    <th class="num">Units</th>
+                    <th class="num">Rate</th>
+                    <th class="num">Amount</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="line : ${bill.lines}">
+                    <td th:text="${line.slabName}">First 100 units</td>
+                    <td class="num" th:text="${line.units}">100</td>
+                    <td class="num" th:text="${bill.currency + ' ' + #numbers.formatDecimal(line.rate, 1, 2)}">Rs 3.00</td>
+                    <td class="num" th:text="${bill.currency + ' ' + #numbers.formatDecimal(line.amount, 1, 2)}">Rs 300.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <dl class="summary-list">
+            <div class="summary-row">
+                <dt>Base Energy Charge</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.energyCharge, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.touAdjustment.signum() != 0}">
+                <dt>Time-of-Day Adjustment <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.tod}">?</span></dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.touAdjustment, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.subsidyDiscount.signum() > 0}">
+                <dt>Subsidy Discount <span th:if="${bill.freeUnitsApplied > 0}" th:text="${'(' + bill.freeUnitsApplied + ' free units)'}"></span></dt>
+                <dd th:text="${'- ' + bill.currency + ' ' + #numbers.formatDecimal(bill.subsidyDiscount, 1, 2)}">- Rs 0.00</dd>
+            </div>
+            <div class="summary-row">
+                <dt>Net Energy Charge</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.netEnergyCharge, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row">
+                <dt>Fixed / Demand Charge <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.fixed}">?</span></dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.fixedCharge, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.fppcaCharge.signum() != 0}">
+                <dt>FPPCA (<span th:text="${#numbers.formatDecimal(bill.fppcaPaisePerUnit, 1, 2)}">0.00</span> p/unit) <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.fppca}">?</span></dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.fppcaCharge, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row">
+                <dt>Electricity Duty (<span th:text="${#numbers.formatDecimal(bill.dutyPercent, 1, 2)}">5.00</span>%) <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.duty}">?</span></dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.electricityDuty, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.meterRent.signum() > 0}">
+                <dt>Meter Rent</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.meterRent, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.otherCharges.signum() > 0}">
+                <dt>Other Charges</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.otherCharges, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.roundingAdjustment.signum() != 0}">
+                <dt>Rounding to Nearest Rupee</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.roundingAdjustment, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row summary-total">
+                <dt>Total Bill</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.totalBill, 1, 2)}">Rs 1152.50</dd>
+            </div>
+        </dl>
+
+        <p class="disclaimer">
+            <strong th:text="${bill.presetLabel}">Illustrative sample</strong> •
+            Updated <span th:text="${bill.lastUpdated}">2026-01-15</span> —
+            <span th:text="${bill.sourceNote}">Source note</span>
+        </p>
+    </section>
+
+    <section class="card" id="historyCard" style="display:none;">
+        <div class="brand-row">
+            <h2 style="margin:0;font-size:1.05rem;" th:text="#{calc.historyTitle}">Recent Calculations (Last 5)</h2>
+            <button type="button" class="pill-btn" onclick="clearBillHistory()" th:text="#{calc.historyClear}">Clear</button>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+    </section>
+
+    <section class="card tariff-note" th:if="${selectedPreset != null}">
+        <h2 th:text="${selectedPreset.name + ' Tariff Note'}">Tariff Note</h2>
+        <p class="disclaimer">
+            <strong th:text="${selectedPreset.label}">Illustrative sample - verify with your DISCOM's latest tariff order</strong>
+            <br>
+            <span>Last updated: <span th:text="${selectedPreset.lastUpdated}">2026-01-15</span></span> —
+            <span th:text="${selectedPreset.sourceNote}">Source note</span>
+        </p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script>
+function toggleCustomTariff() {
+    var stateSel = document.getElementById('stateId');
+    var panel = document.getElementById('customTariffPanel');
+    if (stateSel && panel) {
+        panel.style.display = stateSel.value === 'custom' ? 'block' : 'none';
+    }
+}
+function toggleTouPanel() {
+    var catSel = document.getElementById('category');
+    var row = document.getElementById('touToggleRow');
+    var useTou = document.getElementById('useTou');
+    var supports = catSel && (catSel.value === 'COMMERCIAL' || catSel.value === 'SMALL_INDUSTRY');
+    if (row) {
+        row.style.display = supports ? 'block' : 'none';
+    }
+    if (!supports && useTou) {
+        useTou.checked = false;
+    }
+    toggleTouInputs();
+}
+function toggleTouInputs() {
+    var useTou = document.getElementById('useTou');
+    var touGroup = document.getElementById('touInputsGroup');
+    var regGroup = document.getElementById('regularUnitsGroup');
+    var active = useTou && useTou.checked;
+    if (touGroup) touGroup.style.display = active ? 'block' : 'none';
+    if (regGroup) regGroup.style.display = active ? 'none' : 'block';
+}
+function addSlabRow() {
+    var container = document.getElementById('customSlabsContainer');
+    var idx = container.querySelectorAll('.slab-row').length;
+    var row = document.createElement('div');
+    row.className = 'slab-row';
+    row.innerHTML =
+        '<input type="text" name="customSlabs[' + idx + '].name" placeholder="Slab name">' +
+        '<input type="number" min="1" name="customSlabs[' + idx + '].units" placeholder="Units cap (blank=∞)">' +
+        '<input type="number" step="0.01" min="0" name="customSlabs[' + idx + '].rate" placeholder="Rate (Rs)">';
+    container.appendChild(row);
+}
+toggleCustomTariff();
+toggleTouPanel();
+</script>
+</body>
+</html>

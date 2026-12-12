@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title + ' - ' + #messages.msg('app.brand')}">Indian Electricity Toolkit</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header th:fragment="navbar(activeTab)" class="top-nav">
+    <div class="nav-inner">
+        <div class="brand-row">
+            <a class="brand" th:href="@{/}" th:text="#{app.brand}">Indian Electricity Toolkit</a>
+            <div class="nav-controls">
+                <a class="pill-btn" th:href="@{''(lang='en')}" aria-label="Switch language to English">EN</a>
+                <a class="pill-btn" th:href="@{''(lang='hi')}" aria-label="Switch language to Hindi">हिन्दी</a>
+                <button type="button" class="pill-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode" th:text="#{nav.theme}">Theme</button>
+            </div>
+        </div>
+        <nav class="tab-bar" aria-label="Toolkit tools">
+            <a th:href="@{/}" th:classappend="${activeTab == 'calculator'} ? 'active'" th:text="#{nav.calculator}">Calculator</a>
+            <a th:href="@{/appliances}" th:classappend="${activeTab == 'appliances'} ? 'active'" th:text="#{nav.appliances}">Appliances</a>
+            <a th:href="@{/reverse}" th:classappend="${activeTab == 'reverse'} ? 'active'" th:text="#{nav.reverse}">Reverse</a>
+            <a th:href="@{/savings}" th:classappend="${activeTab == 'savings'} ? 'active'" th:text="#{nav.savings}">Savings</a>
+            <a th:href="@{/solar}" th:classappend="${activeTab == 'solar'} ? 'active'" th:text="#{nav.solar}">Solar</a>
+            <a th:href="@{/compare}" th:classappend="${activeTab == 'compare'} ? 'active'" th:text="#{nav.compare}">Compare</a>
+            <a th:href="@{/visualizer}" th:classappend="${activeTab == 'visualizer'} ? 'active'" th:text="#{nav.visualizer}">Slabs</a>
+            <a th:href="@{/about}" th:classappend="${activeTab == 'about'} ? 'active'" th:text="#{nav.about}">About</a>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <p>Illustrative sample tariffs only — always verify with your DISCOM's latest tariff order.
+        <a th:href="@{/about}" th:text="#{nav.about}">About</a> •
+        <a th:href="@{/swagger-ui.html}">API Docs</a>
+    </p>
+    <script th:src="@{/js/app.js}"></script>
+</footer>
+</body>
+</html>

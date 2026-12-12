@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Something Went Wrong - Electricity Bill Calculator</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<main class="container">
+    <section class="card">
+        <h1>Unable to Process Request</h1>
+        <p class="subtitle">Please return to the calculator and enter a valid number of units between 0 and 100,000.</p>
+        <a class="btn-primary btn-link" th:href="@{/}">Back to Calculator</a>
+    </section>
+</main>
+</body>
+</html>

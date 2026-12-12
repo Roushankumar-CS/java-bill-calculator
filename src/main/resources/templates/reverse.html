@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{reverse.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('reverse')}"></header>
+<main class="container">
+    <section class="page-header">
+        <h1 th:text="#{reverse.title}">Bill Reverse Calculator</h1>
+        <p class="subtitle" th:text="#{reverse.subtitle}">Have a bill amount? Find the approximate electricity units (kWh) consumed using binary search over the tariff.</p>
+    </section>
+
+    <section class="card">
+        <div class="error-banner" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}">Error</div>
+        <form th:action="@{/reverse}" method="get">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="revState">State Preset</label>
+                    <select id="revState" name="stateId">
+                        <option th:each="st : ${states}" th:value="${st.id}" th:text="${st.name}" th:selected="${st.id == stateId}">Delhi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="revCat">Category</label>
+                    <select id="revCat" name="category">
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}" th:selected="${cat == category}">Domestic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="revPeriod">Billing Period</label>
+                    <select id="revPeriod" name="billingPeriod">
+                        <option th:each="bp : ${billingPeriods}" th:value="${bp}" th:text="${bp.displayName}" th:selected="${bp == billingPeriod}">Monthly</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="revLoad">Sanctioned Load (kW)</label>
+                    <input id="revLoad" name="sanctionedLoadKw" type="number" step="0.1" min="0.1" max="1000" th:value="${sanctionedLoadKw}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="targetBill">Bill Amount (<span th:text="${currency}">Rs</span>)</label>
+                <div class="input-row">
+                    <input id="targetBill" name="targetBill" type="number" step="0.01" min="0" max="5000000" placeholder="e.g. 1500" th:value="${targetBill}" required>
+                    <button type="submit" class="btn-primary">Find Units</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section class="card" th:if="${reverseResult != null}">
+        <div class="result-header">
+            <div>
+                <span class="eyebrow">Estimated Consumption</span>
+                <h2>~<span th:text="${reverseResult.estimatedUnits}">250</span> kWh</h2>
+            </div>
+            <div class="total-badge">
+                <span class="total-label">Calculated Bill at <span th:text="${reverseResult.estimatedUnits}">250</span> kWh</span>
+                <strong class="total-value" th:text="${reverseResult.billAtEstimatedUnits.currency + ' ' + #numbers.formatDecimal(reverseResult.billAtEstimatedUnits.totalBill, 1, 2)}">Rs 1152.50</strong>
+            </div>
+        </div>
+        <p class="explanation-box" th:text="${reverseResult.note}"></p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

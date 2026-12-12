@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{about.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('about')}"></header>
+<main class="container">
+    <section class="page-header">
+        <h1 th:text="#{about.title}">About Bill Terms &amp; Disclaimer</h1>
+        <p class="subtitle" th:text="#{about.subtitle}">Plain-language guide to Indian electricity bill charges and important tariff disclaimers.</p>
+    </section>
+
+    <section class="card">
+        <h2>Important Disclaimer</h2>
+        <p>All state presets included in this application are <strong>illustrative educational samples</strong>. They are not official tariffs from any DISCOM or State Electricity Regulatory Commission (SERC). Always verify your actual tariff, slab boundaries, fuel surcharge (FPPCA), electricity duty, and subsidy eligibility against your DISCOM's latest tariff order.</p>
+    </section>
+
+    <section class="card">
+        <h2>Common Indian Electricity Bill Terms</h2>
+        <dl class="glossary-list">
+            <dt>Telescopic Slabs</dt>
+            <dd>Your monthly units are split into brackets (e.g., first 100 units at a lower rate, next 100 at a higher rate), so only the units inside each bracket are billed at that bracket's rate.</dd>
+
+            <dt>Sanctioned Load (kW) &amp; Fixed / Demand Charge</dt>
+            <dd th:text="#{tooltip.load} + ' ' + #{tooltip.fixed}">Sanctioned load and fixed charge explanation.</dd>
+
+            <dt>FPPCA (Fuel &amp; Power Purchase Cost Adjustment)</dt>
+            <dd th:text="#{tooltip.fppca}">FPPCA explanation.</dd>
+
+            <dt>Electricity Duty</dt>
+            <dd th:text="#{tooltip.duty}">Electricity duty explanation.</dd>
+
+            <dt>Meter Rent &amp; Other Charges</dt>
+            <dd>Monthly equipment rental or regulatory surcharges configured by your utility.</dd>
+
+            <dt>Time-of-Day (ToD) Tariff</dt>
+            <dd th:text="#{tooltip.tod}">ToD explanation.</dd>
+
+            <dt>Net Metering (Rooftop Solar)</dt>
+            <dd th:text="#{tooltip.netMetering}">Net metering explanation.</dd>
+        </dl>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,21 @@
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  config:
+    import: classpath:tariffs.yml
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  messages:
+    basename: messages
+    encoding: UTF-8
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

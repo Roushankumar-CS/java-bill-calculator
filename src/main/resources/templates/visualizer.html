@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{visualizer.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('visualizer')}"></header>
+<main class="container">
+    <section class="page-header">
+        <h1 th:text="#{visualizer.title}">Slab Rate Visualizer (0–600 kWh)</h1>
+        <p class="subtitle" th:text="#{visualizer.subtitle}">See how your total bill scales across consumption and where slab or subsidy jumps occur.</p>
+    </section>
+
+    <section class="card">
+        <div class="error-banner" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}">Error</div>
+        <form th:action="@{/visualizer}" method="get">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="visState">State Preset</label>
+                    <select id="visState" name="stateId">
+                        <option th:each="st : ${states}" th:value="${st.id}" th:text="${st.name}" th:selected="${st.id == stateId}">Delhi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="visCat">Category</label>
+                    <select id="visCat" name="category">
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}" th:selected="${cat == category}">Domestic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="visPeriod">Billing Period</label>
+                    <select id="visPeriod" name="billingPeriod">
+                        <option th:each="bp : ${billingPeriods}" th:value="${bp}" th:text="${bp.displayName}" th:selected="${bp == billingPeriod}">Monthly</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="visLoad">Sanctioned Load (kW)</label>
+                    <input id="visLoad" name="sanctionedLoadKw" type="number" step="0.1" min="0.1" max="1000" th:value="${sanctionedLoadKw}">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Visualize Slabs</button>
+        </form>
+    </section>
+
+    <section class="card" th:if="${curve != null}">
+        <h2 th:text="${curve.state.name + ' — ' + curve.category.displayName}">Delhi</h2>
+        <div class="chart-box">
+            <canvas id="slabChart" aria-label="Bill cost vs units chart"></canvas>
+        </div>
+
+        <p class="hint" th:if="${!#lists.isEmpty(curve.boundaryUnits)}">
+            Slab / subsidy boundary markers at:
+            <strong th:text="${#strings.listJoin(curve.boundaryUnits, ' kWh, ') + ' kWh'}">100 kWh</strong>
+        </p>
+
+        <div class="table-wrapper" th:if="${selectedTariff != null}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Slab</th>
+                    <th class="num">Unit Cap</th>
+                    <th class="num">Rate (<span th:text="${currency}">Rs</span>/kWh)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${selectedTariff.slabs}">
+                    <td th:text="${s.name}">0-100</td>
+                    <td class="num" th:text="${s.units != null ? s.units : 'Unlimited'}">100</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(s.rate, 1, 2)}">3.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:if="${curve != null}" th:inline="javascript">
+    const visUnits = /*[[${curve.units}]]*/ [];
+    const visTotals = /*[[${curve.totals}]]*/ [];
+    const visBoundaries = /*[[${curve.boundaryUnits}]]*/ [];
+    if (window.Chart && document.getElementById('slabChart')) {
+        const pointRadii = visUnits.map(u => visBoundaries.includes(u) ? 5 : 2);
+        const pointColors = visUnits.map(u => visBoundaries.includes(u) ? '#dc2626' : '#2563eb');
+        new Chart(document.getElementById('slabChart'), {
+            type: 'line',
+            data: {
+                labels: visUnits,
+                datasets: [{
+                    label: 'Total Bill (Rs)',
+                    data: visTotals,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                    fill: true,
+                    tension: 0.1,
+                    pointRadius: pointRadii,
+                    pointBackgroundColor: pointColors
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { title: { display: true, text: 'Units Consumed (kWh)' } },
+                    y: { beginAtZero: true, title: { display: true, text: 'Total Bill (Rs)' } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

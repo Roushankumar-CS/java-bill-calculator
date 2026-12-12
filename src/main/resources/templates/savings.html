@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{savings.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('savings')}"></header>
+<main class="container">
+    <section class="page-header">
+        <h1 th:text="#{savings.title}">Bill Savings Planner</h1>
+        <p class="subtitle" th:text="#{savings.subtitle}">Set a target bill, see how many units to cut, and explore appliance what-if sliders.</p>
+    </section>
+
+    <section class="card">
+        <div class="error-banner" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}">Error</div>
+        <form th:action="@{/savings}" method="get">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="savState">State Preset</label>
+                    <select id="savState" name="stateId">
+                        <option th:each="st : ${states}" th:value="${st.id}" th:text="${st.name}" th:selected="${st.id == stateId}">Delhi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="savCat">Category</label>
+                    <select id="savCat" name="category">
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}" th:selected="${cat == category}">Domestic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="savUnits">Current Monthly Units (kWh)</label>
+                    <input id="savUnits" name="currentUnits" type="number" min="0" max="100000" th:value="${currentUnits}" required>
+                </div>
+                <div class="form-group">
+                    <label for="savTarget">Target Bill (<span th:text="${currency}">Rs</span>)</label>
+                    <input id="savTarget" name="targetBill" type="number" step="1" min="0" th:value="${targetBill}">
+                </div>
+            </div>
+            <input type="hidden" name="sanctionedLoadKw" th:value="${sanctionedLoadKw}">
+            <button type="submit" class="btn-primary">Build Savings Plan</button>
+        </form>
+    </section>
+
+    <section class="card" th:if="${currentBill != null and targetEstimate != null}">
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span class="stat-label">Current Bill</span>
+                <strong th:text="${currentBill.currency + ' ' + #numbers.formatDecimal(currentBill.totalBill, 1, 2)}">Rs 0</strong>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Units to Cut</span>
+                <strong th:text="${unitsToCut + ' kWh/mo'}">0 kWh/mo</strong>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Estimated Monthly Savings</span>
+                <strong th:text="${currentBill.currency + ' ' + #numbers.formatDecimal(expectedSavings, 1, 2)}">Rs 0</strong>
+            </div>
+        </div>
+
+        <h3>Interactive What-If Sliders (Daily Reduction)</h3>
+        <p class="hint">Drag a slider to see how reducing daily appliance runtime lowers your monthly consumption and bill.</p>
+        <div class="whatif-list" th:if="${savingsTips != null}" th:attr="data-rate=${currentBill.effectiveRatePerUnit}, data-currency=${currentBill.currency}">
+            <div class="whatif-row" th:each="tip : ${savingsTips}">
+                <div class="whatif-top">
+                    <strong th:text="${tip.name}">Split AC</strong>
+                    <span>1 hr/day cut = <strong th:text="${tip.kwhPerHourCutPerDay}">45</strong> kWh/mo (~<strong th:text="${currentBill.currency + ' ' + #numbers.formatDecimal(tip.rsSavedPerMonth, 1, 2)}">Rs 200</strong>/mo)</span>
+                </div>
+                <div class="whatif-slider-row">
+                    <input type="range" min="0" max="6" step="0.5" value="0"
+                           class="whatif-slider"
+                           th:attr="data-kwh=${tip.kwhPerHourCutPerDay}, data-rs=${tip.rsSavedPerMonth}, aria-label=${'Reduce hours per day for ' + tip.name}"
+                           oninput="updateWhatIfTotals()">
+                    <span class="slider-val">0 hrs/day</span>
+                </div>
+            </div>
+            <div class="total-badge whatif-total">
+                <span class="total-label">Combined What-If Savings</span>
+                <strong class="total-value" id="whatIfSummary">0 kWh/mo (~Rs 0.00/mo)</strong>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

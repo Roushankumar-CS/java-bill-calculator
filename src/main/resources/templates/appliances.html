@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{appliances.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('appliances')}"></header>
+<main class="container">
+    <section class="page-header">
+        <h1 th:text="#{appliances.title}">Appliance Consumption Estimator</h1>
+        <p class="subtitle" th:text="#{appliances.subtitle}">Edit wattage, daily hours, and quantity to estimate monthly units and see which appliance costs the most.</p>
+    </section>
+
+    <section class="card">
+        <div class="error-banner" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}">Error</div>
+        <form th:action="@{/appliances}" th:object="${applianceForm}" method="post">
+            <div class="form-grid three-col">
+                <div class="form-group">
+                    <label for="appState">State Preset</label>
+                    <select id="appState" th:field="*{stateId}">
+                        <option th:each="st : ${states}" th:value="${st.id}" th:text="${st.name}">Delhi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="appCat">Category</label>
+                    <select id="appCat" th:field="*{category}">
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}">Domestic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="appLoad">Sanctioned Load (kW)</label>
+                    <input id="appLoad" type="number" step="0.1" min="0.1" max="1000" th:field="*{sanctionedLoadKw}">
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Appliance</th>
+                        <th class="num">Watts</th>
+                        <th class="num">Hours / Day</th>
+                        <th class="num">Qty</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row, stat : *{rows}">
+                        <td>
+                            <input type="hidden" th:field="*{rows[__${stat.index}__].id}">
+                            <input type="text" class="inline-input" th:field="*{rows[__${stat.index}__].name}" aria-label="Appliance name">
+                        </td>
+                        <td><input type="number" class="inline-input num" min="0" max="50000" th:field="*{rows[__${stat.index}__].watts}" aria-label="Watts"></td>
+                        <td><input type="number" class="inline-input num" step="0.25" min="0" max="24" th:field="*{rows[__${stat.index}__].hoursPerDay}" aria-label="Hours per day"></td>
+                        <td><input type="number" class="inline-input num" min="0" max="100" th:field="*{rows[__${stat.index}__].quantity}" aria-label="Quantity"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button type="submit" class="btn-primary">Estimate Monthly Bill</button>
+        </form>
+    </section>
+
+    <section class="card" th:if="${estimate != null}">
+        <div class="result-header">
+            <div>
+                <span class="eyebrow">Estimated Monthly Usage</span>
+                <h2><span th:text="${estimate.totalMonthlyUnits}">350</span> kWh / month</h2>
+            </div>
+            <div class="total-badge">
+                <span class="total-label">Estimated Monthly Bill</span>
+                <strong class="total-value" th:text="${estimate.estimatedBill.currency + ' ' + #numbers.formatDecimal(estimate.estimatedBill.totalBill, 1, 2)}">Rs 0.00</strong>
+            </div>
+        </div>
+
+        <h3>Cost Ranking (Highest to Lowest)</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Appliance</th>
+                    <th class="num">kWh / mo</th>
+                    <th class="num">Share</th>
+                    <th class="num">Est. Cost</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="app : ${estimate.rankedAppliances}">
+                    <td th:text="${app.name + ' (' + app.quantity + ' × ' + app.watts + 'W)'}">Split AC</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(app.monthlyUnits, 1, 2)}">270.00</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(app.sharePercent, 1, 1) + '%'}">65.0%</td>
+                    <td class="num" th:text="${estimate.estimatedBill.currency + ' ' + #numbers.formatDecimal(app.estimatedMonthlyCost, 1, 2)}">Rs 900.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

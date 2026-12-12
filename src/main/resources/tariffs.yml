@@ -1,0 +1,546 @@
+tariff:
+  currency: "Rs"
+  default-state: "delhi"
+  states:
+    delhi:
+      name: "Delhi"
+      label: "Illustrative sample - verify with your DISCOM's latest tariff order"
+      last-updated: "2026-01-15"
+      source-note: "Illustrative educational sample inspired by typical urban LT/HT brackets; not an official DISCOM tariff."
+      double-slabs-for-bi-monthly: false
+      sunlight-hours-per-day: 5.2
+      categories:
+        DOMESTIC:
+          fixed-charge-type: PER_KW
+          fixed-charge: 30.00
+          fppca-paise-per-unit: 15.00
+          duty-percent: 5.00
+          meter-rent: 15.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          subsidy:
+            free-units: 200
+            free-units-max-consumption: 200
+            flat-discount: 0.00
+          slabs:
+            - name: "0–200 units"
+              units: 200
+              rate: 3.00
+            - name: "201–400 units"
+              units: 200
+              rate: 4.50
+            - name: "401–800 units"
+              units: 400
+              rate: 6.50
+            - name: "Above 800 units"
+              units: null
+              rate: 7.75
+        COMMERCIAL:
+          fixed-charge-type: PER_KW
+          fixed-charge: 200.00
+          fppca-paise-per-unit: 20.00
+          duty-percent: 5.00
+          meter-rent: 30.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "0–500 units"
+              units: 500
+              rate: 8.00
+            - name: "Above 500 units"
+              units: null
+              rate: 8.75
+        AGRICULTURE:
+          fixed-charge-type: PER_KW
+          fixed-charge: 15.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 0.00
+          meter-rent: 0.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          slabs:
+            - name: "All units"
+              units: null
+              rate: 1.50
+        SMALL_INDUSTRY:
+          fixed-charge-type: PER_KW
+          fixed-charge: 150.00
+          fppca-paise-per-unit: 20.00
+          duty-percent: 5.00
+          meter-rent: 35.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "0–500 units"
+              units: 500
+              rate: 7.25
+            - name: "Above 500 units"
+              units: null
+              rate: 7.95
+
+    maharashtra:
+      name: "Maharashtra"
+      label: "Illustrative sample - verify with your DISCOM's latest tariff order"
+      last-updated: "2026-01-15"
+      source-note: "Illustrative educational sample with higher upper-tier rates and electricity duty; verify with MSEDCL/BEST."
+      double-slabs-for-bi-monthly: false
+      sunlight-hours-per-day: 5.3
+      categories:
+        DOMESTIC:
+          fixed-charge-type: FLAT
+          fixed-charge: 115.00
+          fppca-paise-per-unit: 35.00
+          duty-percent: 16.00
+          meter-rent: 20.00
+          other-charges: 10.00
+          round-to-nearest-rupee: true
+          subsidy:
+            free-units: 0
+            flat-discount: 0.00
+          slabs:
+            - name: "0–100 units"
+              units: 100
+              rate: 4.40
+            - name: "101–300 units"
+              units: 200
+              rate: 8.50
+            - name: "301–500 units"
+              units: 200
+              rate: 11.80
+            - name: "Above 500 units"
+              units: null
+              rate: 13.50
+        COMMERCIAL:
+          fixed-charge-type: PER_KW
+          fixed-charge: 240.00
+          fppca-paise-per-unit: 35.00
+          duty-percent: 21.00
+          meter-rent: 30.00
+          other-charges: 15.00
+          round-to-nearest-rupee: true
+          tou-multipliers:
+            peak: 1.25
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "0–200 units"
+              units: 200
+              rate: 8.20
+            - name: "Above 200 units"
+              units: null
+              rate: 10.50
+        AGRICULTURE:
+          fixed-charge-type: PER_KW
+          fixed-charge: 35.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 0.00
+          meter-rent: 0.00
+          other-charges: 0.00
+          round-to-nearest-rupee: true
+          slabs:
+            - name: "All units"
+              units: null
+              rate: 1.90
+        SMALL_INDUSTRY:
+          fixed-charge-type: PER_KW
+          fixed-charge: 180.00
+          fppca-paise-per-unit: 35.00
+          duty-percent: 9.00
+          meter-rent: 35.00
+          other-charges: 15.00
+          round-to-nearest-rupee: true
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "0–500 units"
+              units: 500
+              rate: 6.90
+            - name: "Above 500 units"
+              units: null
+              rate: 8.10
+
+    karnataka:
+      name: "Karnataka"
+      label: "Illustrative sample - verify with your DISCOM's latest tariff order"
+      last-updated: "2026-01-15"
+      source-note: "Illustrative educational sample with per-kW fixed charges and low-usage subsidy; verify with BESCOM/ESCOM."
+      double-slabs-for-bi-monthly: false
+      sunlight-hours-per-day: 5.4
+      categories:
+        DOMESTIC:
+          fixed-charge-type: PER_KW
+          fixed-charge: 110.00
+          fppca-paise-per-unit: 20.00
+          duty-percent: 9.00
+          meter-rent: 10.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          subsidy:
+            free-units: 50
+            free-units-max-consumption: 200
+            flat-discount: 0.00
+          slabs:
+            - name: "0–100 units"
+              units: 100
+              rate: 4.75
+            - name: "101–200 units"
+              units: 100
+              rate: 6.50
+            - name: "Above 200 units"
+              units: null
+              rate: 7.80
+        COMMERCIAL:
+          fixed-charge-type: PER_KW
+          fixed-charge: 190.00
+          fppca-paise-per-unit: 25.00
+          duty-percent: 9.00
+          meter-rent: 20.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "All commercial units"
+              units: null
+              rate: 8.25
+        AGRICULTURE:
+          fixed-charge-type: PER_KW
+          fixed-charge: 20.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 0.00
+          meter-rent: 0.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          slabs:
+            - name: "All units"
+              units: null
+              rate: 1.40
+        SMALL_INDUSTRY:
+          fixed-charge-type: PER_KW
+          fixed-charge: 140.00
+          fppca-paise-per-unit: 20.00
+          duty-percent: 9.00
+          meter-rent: 25.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "0–500 units"
+              units: 500
+              rate: 6.40
+            - name: "Above 500 units"
+              units: null
+              rate: 7.45
+
+    tamil-nadu:
+      name: "Tamil Nadu"
+      label: "Illustrative sample - verify with your DISCOM's latest tariff order"
+      last-updated: "2026-01-15"
+      source-note: "Illustrative educational sample using bi-monthly slab doubling and first-100-units subsidy; verify with TANGEDCO."
+      double-slabs-for-bi-monthly: true
+      sunlight-hours-per-day: 5.5
+      categories:
+        DOMESTIC:
+          fixed-charge-type: FLAT
+          fixed-charge: 0.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 0.00
+          meter-rent: 0.00
+          other-charges: 0.00
+          round-to-nearest-rupee: true
+          subsidy:
+            free-units: 100
+            flat-discount: 0.00
+          slabs:
+            - name: "0–100 units"
+              units: 100
+              rate: 2.25
+            - name: "101–200 units"
+              units: 100
+              rate: 4.50
+            - name: "201–400 units"
+              units: 200
+              rate: 6.00
+            - name: "Above 400 units"
+              units: null
+              rate: 8.00
+        COMMERCIAL:
+          fixed-charge-type: PER_KW
+          fixed-charge: 160.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 5.00
+          meter-rent: 20.00
+          other-charges: 0.00
+          round-to-nearest-rupee: true
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.90
+          slabs:
+            - name: "0–100 units"
+              units: 100
+              rate: 6.00
+            - name: "Above 100 units"
+              units: null
+              rate: 8.70
+        AGRICULTURE:
+          fixed-charge-type: FLAT
+          fixed-charge: 0.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 0.00
+          meter-rent: 0.00
+          other-charges: 0.00
+          round-to-nearest-rupee: true
+          slabs:
+            - name: "All units"
+              units: null
+              rate: 1.00
+        SMALL_INDUSTRY:
+          fixed-charge-type: PER_KW
+          fixed-charge: 130.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 5.00
+          meter-rent: 25.00
+          other-charges: 0.00
+          round-to-nearest-rupee: true
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "0–500 units"
+              units: 500
+              rate: 6.10
+            - name: "Above 500 units"
+              units: null
+              rate: 7.30
+
+    west-bengal:
+      name: "West Bengal"
+      label: "Illustrative sample - verify with your DISCOM's latest tariff order"
+      last-updated: "2026-01-15"
+      source-note: "Illustrative educational sample with FPPCA adjustment and flat rebate; verify with WBSEDCL/CESC."
+      double-slabs-for-bi-monthly: false
+      sunlight-hours-per-day: 4.6
+      categories:
+        DOMESTIC:
+          fixed-charge-type: PER_KW
+          fixed-charge: 35.00
+          fppca-paise-per-unit: 40.00
+          duty-percent: 7.50
+          meter-rent: 12.00
+          other-charges: 0.00
+          round-to-nearest-rupee: true
+          subsidy:
+            free-units: 0
+            flat-discount: 25.00
+          slabs:
+            - name: "0–102 units"
+              units: 102
+              rate: 5.30
+            - name: "103–180 units"
+              units: 78
+              rate: 5.95
+            - name: "181–300 units"
+              units: 120
+              rate: 7.10
+            - name: "Above 300 units"
+              units: null
+              rate: 8.80
+        COMMERCIAL:
+          fixed-charge-type: PER_KW
+          fixed-charge: 145.00
+          fppca-paise-per-unit: 40.00
+          duty-percent: 10.00
+          meter-rent: 25.00
+          other-charges: 0.00
+          round-to-nearest-rupee: true
+          tou-multipliers:
+            peak: 1.25
+            normal: 1.00
+            off-peak: 0.80
+          slabs:
+            - name: "0–200 units"
+              units: 200
+              rate: 7.40
+            - name: "Above 200 units"
+              units: null
+              rate: 9.10
+        AGRICULTURE:
+          fixed-charge-type: PER_KW
+          fixed-charge: 25.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 0.00
+          meter-rent: 5.00
+          other-charges: 0.00
+          round-to-nearest-rupee: true
+          slabs:
+            - name: "All units"
+              units: null
+              rate: 2.10
+        SMALL_INDUSTRY:
+          fixed-charge-type: PER_KW
+          fixed-charge: 120.00
+          fppca-paise-per-unit: 40.00
+          duty-percent: 7.50
+          meter-rent: 30.00
+          other-charges: 0.00
+          round-to-nearest-rupee: true
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "0–500 units"
+              units: 500
+              rate: 6.50
+            - name: "Above 500 units"
+              units: null
+              rate: 7.75
+
+    legacy-sample:
+      name: "Legacy Sample"
+      label: "Illustrative sample - verify with your DISCOM's latest tariff order"
+      last-updated: "2026-01-01"
+      source-note: "Original default sample tariff preserved for compatibility checks."
+      double-slabs-for-bi-monthly: false
+      sunlight-hours-per-day: 5.0
+      categories:
+        DOMESTIC:
+          fixed-charge-type: FLAT
+          fixed-charge: 50.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 5.00
+          meter-rent: 0.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          subsidy:
+            free-units: 0
+            flat-discount: 0.00
+          slabs:
+            - name: "First 100 units (1–100)"
+              units: 100
+              rate: 3.00
+            - name: "Next 100 units (101–200)"
+              units: 100
+              rate: 4.50
+            - name: "Next 100 units (201–300)"
+              units: 100
+              rate: 6.00
+            - name: "Above 300 units (301+)"
+              units: null
+              rate: 7.50
+        COMMERCIAL:
+          fixed-charge-type: PER_KW
+          fixed-charge: 120.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 6.00
+          meter-rent: 25.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "0–200 units"
+              units: 200
+              rate: 7.00
+            - name: "Above 200 units"
+              units: null
+              rate: 8.50
+        AGRICULTURE:
+          fixed-charge-type: PER_KW
+          fixed-charge: 20.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 0.00
+          meter-rent: 0.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          slabs:
+            - name: "All units"
+              units: null
+              rate: 1.50
+        SMALL_INDUSTRY:
+          fixed-charge-type: PER_KW
+          fixed-charge: 100.00
+          fppca-paise-per-unit: 0.00
+          duty-percent: 5.00
+          meter-rent: 30.00
+          other-charges: 0.00
+          round-to-nearest-rupee: false
+          tou-multipliers:
+            peak: 1.20
+            normal: 1.00
+            off-peak: 0.85
+          slabs:
+            - name: "0–500 units"
+              units: 500
+              rate: 6.20
+            - name: "Above 500 units"
+              units: null
+              rate: 7.40
+
+toolkit:
+  solar:
+    default-sunlight-hours-per-day: 5.0
+    system-cost-per-kw: 55000.00
+    performance-ratio: 0.80
+    co2-kg-per-kwh: 0.82
+    default-reference-monthly-units: 400
+  appliances:
+    - id: "ac-15t"
+      name: "Split AC (1.5 Ton)"
+      watts: 1500
+      default-hours-per-day: 6.0
+      default-quantity: 1
+    - id: "fridge"
+      name: "Refrigerator (Double Door)"
+      watts: 180
+      default-hours-per-day: 12.0
+      default-quantity: 1
+    - id: "ceiling-fan"
+      name: "Ceiling Fan"
+      watts: 75
+      default-hours-per-day: 10.0
+      default-quantity: 2
+    - id: "led-bulb"
+      name: "LED Bulb (9W)"
+      watts: 9
+      default-hours-per-day: 6.0
+      default-quantity: 6
+    - id: "geyser"
+      name: "Water Geyser (Storage)"
+      watts: 2000
+      default-hours-per-day: 0.5
+      default-quantity: 1
+    - id: "washing-machine"
+      name: "Washing Machine"
+      watts: 500
+      default-hours-per-day: 1.0
+      default-quantity: 1
+    - id: "tv"
+      name: "LED TV (43-inch)"
+      watts: 90
+      default-hours-per-day: 4.0
+      default-quantity: 1
+    - id: "water-pump"
+      name: "Water Pump (0.5 HP)"
+      watts: 375
+      default-hours-per-day: 0.5
+      default-quantity: 1

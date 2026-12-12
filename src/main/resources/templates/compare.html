@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{compare.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('compare')}"></header>
+<main class="container">
+    <section class="page-header">
+        <h1 th:text="#{compare.title}">State Tariff Comparison</h1>
+        <p class="subtitle" th:text="#{compare.subtitle}">Compare the same consumption across all illustrative presets in a ranked table and bar chart.</p>
+    </section>
+
+    <section class="card">
+        <div class="error-banner" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}">Error</div>
+        <form th:action="@{/compare}" method="get">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="cmpUnits">Units Consumed (kWh)</label>
+                    <input id="cmpUnits" name="units" type="number" min="0" max="100000" th:value="${units}" required>
+                </div>
+                <div class="form-group">
+                    <label for="cmpCat">Category</label>
+                    <select id="cmpCat" name="category">
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}" th:selected="${cat == category}">Domestic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cmpPeriod">Billing Period</label>
+                    <select id="cmpPeriod" name="billingPeriod">
+                        <option th:each="bp : ${billingPeriods}" th:value="${bp}" th:text="${bp.displayName}" th:selected="${bp == billingPeriod}">Monthly</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cmpLoad">Sanctioned Load (kW)</label>
+                    <input id="cmpLoad" name="sanctionedLoadKw" type="number" step="0.1" min="0.1" max="1000" th:value="${sanctionedLoadKw}">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Compare All Presets</button>
+        </form>
+    </section>
+
+    <section class="card" th:if="${rows != null}">
+        <div class="chart-box">
+            <canvas id="compareChart" aria-label="State comparison bar chart"></canvas>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>State Preset</th>
+                    <th class="num">Net Energy</th>
+                    <th class="num">Fixed</th>
+                    <th class="num">Subsidy</th>
+                    <th class="num">Rs/Unit</th>
+                    <th class="num">Total Bill</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${rows}">
+                    <td th:text="${'#' + row.rank}">#1</td>
+                    <td th:text="${row.stateName}">Delhi</td>
+                    <td class="num" th:text="${currency + ' ' + #numbers.formatDecimal(row.netEnergyCharge, 1, 2)}">0.00</td>
+                    <td class="num" th:text="${currency + ' ' + #numbers.formatDecimal(row.fixedCharge, 1, 2)}">0.00</td>
+                    <td class="num" th:text="${currency + ' ' + #numbers.formatDecimal(row.subsidyDiscount, 1, 2)}">0.00</td>
+                    <td class="num" th:text="${currency + ' ' + #numbers.formatDecimal(row.effectiveRatePerUnit, 1, 2)}">0.00</td>
+                    <td class="num"><strong th:text="${currency + ' ' + #numbers.formatDecimal(row.totalBill, 1, 2)}">0.00</strong></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="disclaimer">Illustrative sample presets only — verify with your DISCOM's latest tariff order.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:if="${rows != null}" th:inline="javascript">
+    const cmpLabels = /*[[${rows.![stateName]}]]*/ [];
+    const cmpTotals = /*[[${rows.![totalBill]}]]*/ [];
+    if (window.Chart && document.getElementById('compareChart')) {
+        new Chart(document.getElementById('compareChart'), {
+            type: 'bar',
+            data: {
+                labels: cmpLabels,
+                datasets: [{
+                    label: 'Estimated Total Bill (Rs)',
+                    data: cmpTotals,
+                    backgroundColor: '#2563eb'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+</script>
+</body>
+</html>
