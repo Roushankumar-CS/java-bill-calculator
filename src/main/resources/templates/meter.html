@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{meter.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('meter')}"></header>
+<main class="container">
+    <section class="page-header">
+        <h1 th:text="#{meter.title}">Smart Meter Reading</h1>
+        <p class="subtitle" th:text="#{meter.subtitle}">Enter or scan your electricity meter reading to compute units consumed, estimated bill, and official DISCOM payment links.</p>
+    </section>
+
+    <section class="card">
+        <h2 class="section-heading" th:text="#{meter.ocrHeading}">1. Optional Photo Upload / Camera Scan (OCR)</h2>
+        <p class="hint" th:text="#{meter.ocrHint}">Upload a clear photo of your meter display or use your camera. You can always confirm or edit the detected reading below.</p>
+
+        <div class="action-row">
+            <label class="btn-secondary file-label" for="meterPhotoInput" th:text="#{meter.uploadPhoto}">Upload Meter Photo</label>
+            <input id="meterPhotoInput" type="file" accept="image/*" capture="environment" class="sr-only-input" onchange="handleMeterFile(this)">
+            <button type="button" class="btn-secondary" id="openCameraBtn" onclick="startMeterCamera()" th:text="#{meter.openCamera}">Open Camera</button>
+            <button type="button" class="btn-primary" id="capturePhotoBtn" onclick="captureMeterFrame()" style="display:none;" th:text="#{meter.capturePhoto}">Capture Photo</button>
+            <button type="button" class="btn-secondary" id="stopCameraBtn" onclick="stopMeterCamera()" style="display:none;" th:text="#{meter.closeCamera}">Close Camera</button>
+            <button type="button" class="btn-primary" id="runOcrBtn" onclick="detectMeterReading()" style="display:none;" th:text="#{meter.detectOcr}">Detect Reading (OCR)</button>
+        </div>
+
+        <div id="cameraBox" class="subpanel" style="display:none;">
+            <video id="meterVideo" class="meter-media" autoplay playsinline muted></video>
+        </div>
+
+        <div id="previewBox" class="subpanel" style="display:none;">
+            <img id="meterPreviewImg" class="meter-media" alt="Meter photo preview">
+            <canvas id="meterOcrCanvas" style="display:none;"></canvas>
+        </div>
+
+        <div id="ocrStatusBox" class="explanation-box" style="display:none;" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-heading" th:text="#{meter.entryHeading}">2. Meter Readings &amp; Tariff Details</h2>
+        <form th:action="@{/meter}" th:object="${meterForm}" method="post" novalidate>
+            <div class="error-banner" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</p>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="previousReading" th:text="#{meter.prevReading}">Previous Meter Reading (kWh)</label>
+                    <input id="previousReading"
+                           type="number"
+                           th:field="*{previousReading}"
+                           min="0"
+                           max="9999999"
+                           step="1"
+                           inputmode="numeric"
+                           placeholder="e.g. 1200"
+                           oninput="updateMeterUnitsPreview()"
+                           required>
+                    <div class="field-error" th:if="${#fields.hasErrors('previousReading')}" th:errors="*{previousReading}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="currentReading">
+                        <span th:text="#{meter.currReading}">Current Meter Reading (kWh)</span>
+                        <span id="ocrConfirmBadge" class="status-pill" style="display:none;" th:text="#{meter.confirmBadge}">Detected — please confirm or edit</span>
+                    </label>
+                    <input id="currentReading"
+                           type="number"
+                           th:field="*{currentReading}"
+                           min="0"
+                           max="9999999"
+                           step="1"
+                           inputmode="numeric"
+                           placeholder="e.g. 1450"
+                           oninput="updateMeterUnitsPreview()"
+                           required>
+                    <div class="field-error" th:if="${#fields.hasErrors('currentReading')}" th:errors="*{currentReading}"></div>
+                </div>
+            </div>
+
+            <div id="liveUnitsBox" class="subpanel meter-units-box" style="display:none;">
+                <span th:text="#{meter.autoUnits}">Automatic Units Consumed:</span>
+                <strong id="liveUnitsValue">0 kWh</strong>
+            </div>
+
+            <div class="form-grid" style="margin-top:0.85rem;">
+                <div class="form-group">
+                    <label for="meterStateId" th:text="#{calc.state}">State / Tariff Preset</label>
+                    <select id="meterStateId" th:field="*{stateId}">
+                        <option th:each="st : ${states}" th:value="${st.id}" th:text="${st.name}">Delhi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="meterCategory" th:text="#{calc.category}">Consumer Category</label>
+                    <select id="meterCategory" th:field="*{category}">
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}">Domestic (LT)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="meterBillingPeriod" th:text="#{calc.period}">Billing Period</label>
+                    <select id="meterBillingPeriod" th:field="*{billingPeriod}">
+                        <option th:each="bp : ${billingPeriods}" th:value="${bp}" th:text="${bp.displayName}">Monthly</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="meterLoadKw">
+                        <span th:text="#{calc.load}">Sanctioned Load (kW)</span>
+                        <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.load}" aria-label="Sanctioned load info">?</span>
+                    </label>
+                    <input id="meterLoadKw" type="number" step="0.1" min="0.1" max="1000" th:field="*{sanctionedLoadKw}">
+                    <div class="field-error" th:if="${#fields.hasErrors('sanctionedLoadKw')}" th:errors="*{sanctionedLoadKw}"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" th:text="#{meter.calculateBtn}">Calculate Bill from Meter Reading</button>
+        </form>
+    </section>
+
+    <section class="card result-card" th:if="${meterResult != null}" th:with="bill=${meterResult.bill}">
+        <div class="result-header">
+            <div>
+                <span class="eyebrow" th:text="${bill.stateName + ' • ' + bill.category.displayName + ' • ' + bill.billingPeriod.displayName}">Delhi</span>
+                <h2>
+                    <span th:text="${meterResult.previousReading + ' → ' + meterResult.currentReading + ' = ' + meterResult.consumedUnits + ' kWh'}">1200 → 1450 = 250 kWh</span>
+                    (<span th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.effectiveRatePerUnit, 1, 2) + '/unit'}">Rs 4.61/unit</span>)
+                </h2>
+            </div>
+            <div class="total-badge">
+                <span class="total-label" th:text="#{meter.estimatedBill}">Estimated Bill</span>
+                <strong class="total-value" th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.totalBill, 1, 2)}">Rs 1152.50</strong>
+            </div>
+        </div>
+
+        <p class="explanation-box" th:text="${bill.explanation}"></p>
+
+        <div class="action-row"
+             id="billShareData"
+             th:attr="data-state=${bill.stateName},
+                      data-category=${bill.category.displayName},
+                      data-units=${bill.units},
+                      data-total=${#numbers.formatDecimal(bill.totalBill, 1, 2)},
+                      data-currency=${bill.currency},
+                      data-summary=${'Meter Reading Bill (' + meterResult.previousReading + ' -> ' + meterResult.currentReading + ' = ' + meterResult.consumedUnits + ' kWh, ' + bill.stateName + '): ' + bill.currency + ' ' + #numbers.formatDecimal(bill.totalBill, 1, 2)}">
+            <form th:action="@{/meter/pdf}" th:object="${meterForm}" method="post" style="display:inline;">
+                <input type="hidden" th:field="*{stateId}">
+                <input type="hidden" th:field="*{category}">
+                <input type="hidden" th:field="*{billingPeriod}">
+                <input type="hidden" th:field="*{sanctionedLoadKw}">
+                <input type="hidden" th:field="*{previousReading}">
+                <input type="hidden" th:field="*{currentReading}">
+                <button type="submit" class="btn-secondary" th:text="#{calc.downloadPdf}">Download PDF</button>
+            </form>
+            <button type="button" class="btn-secondary" onclick="copyBillSummary(this)" th:text="#{calc.copySummary}">Copy Summary</button>
+            <a class="btn-secondary"
+               target="_blank"
+               rel="noopener noreferrer"
+               th:href="${'https://wa.me/?text=' + #uris.escapeQueryParam('Meter Reading Bill (' + meterResult.consumedUnits + ' kWh, ' + bill.stateName + '): ' + bill.currency + ' ' + #numbers.formatDecimal(bill.totalBill, 1, 2))}"
+               th:text="#{calc.whatsappShare}">WhatsApp Share</a>
+        </div>
+
+        <div class="table-wrapper" th:if="${!#lists.isEmpty(bill.lines)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Slab</th>
+                    <th class="num">Units</th>
+                    <th class="num">Rate</th>
+                    <th class="num">Amount</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="line : ${bill.lines}">
+                    <td th:text="${line.slabName}">First 100 units</td>
+                    <td class="num" th:text="${line.units}">100</td>
+                    <td class="num" th:text="${bill.currency + ' ' + #numbers.formatDecimal(line.rate, 1, 2)}">Rs 3.00</td>
+                    <td class="num" th:text="${bill.currency + ' ' + #numbers.formatDecimal(line.amount, 1, 2)}">Rs 300.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <dl class="summary-list">
+            <div class="summary-row">
+                <dt>Base Energy Charge</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.energyCharge, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.subsidyDiscount.signum() > 0}">
+                <dt>Subsidy Discount <span th:if="${bill.freeUnitsApplied > 0}" th:text="${'(' + bill.freeUnitsApplied + ' free units)'}"></span></dt>
+                <dd th:text="${'- ' + bill.currency + ' ' + #numbers.formatDecimal(bill.subsidyDiscount, 1, 2)}">- Rs 0.00</dd>
+            </div>
+            <div class="summary-row">
+                <dt>Net Energy Charge</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.netEnergyCharge, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row">
+                <dt>Fixed / Demand Charge <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.fixed}">?</span></dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.fixedCharge, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.fppcaCharge.signum() != 0}">
+                <dt>FPPCA (<span th:text="${#numbers.formatDecimal(bill.fppcaPaisePerUnit, 1, 2)}">0.00</span> p/unit) <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.fppca}">?</span></dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.fppcaCharge, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row">
+                <dt>Electricity Duty (<span th:text="${#numbers.formatDecimal(bill.dutyPercent, 1, 2)}">5.00</span>%) <span class="tooltip-badge" tabindex="0" th:attr="data-tip=#{tooltip.duty}">?</span></dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.electricityDuty, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.meterRent.signum() > 0}">
+                <dt>Meter Rent</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.meterRent, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.otherCharges.signum() > 0}">
+                <dt>Other Charges</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.otherCharges, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row" th:if="${bill.roundingAdjustment.signum() != 0}">
+                <dt>Rounding to Nearest Rupee</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.roundingAdjustment, 1, 2)}">Rs 0.00</dd>
+            </div>
+            <div class="summary-row summary-total">
+                <dt>Total Bill</dt>
+                <dd th:text="${bill.currency + ' ' + #numbers.formatDecimal(bill.totalBill, 1, 2)}">Rs 1152.50</dd>
+            </div>
+        </dl>
+
+        <p class="disclaimer">
+            <strong th:text="${bill.presetLabel}">Illustrative sample</strong> •
+            Updated <span th:text="${bill.lastUpdated}">2026-01-15</span> —
+            <span th:text="${bill.sourceNote}">Source note</span>
+        </p>
+    </section>
+
+    <section class="card" th:if="${selectedPreset != null and !#lists.isEmpty(selectedPreset.paymentLinks)}">
+        <h2 class="section-heading">
+            <span th:text="${selectedPreset.name}">Delhi</span> — <span th:text="#{meter.paymentHeading}">Official Electricity Provider Payment Links</span>
+        </h2>
+        <p class="hint" th:text="#{meter.paymentHint}">Always pay only on your DISCOM's official portal and verify your consumer number before paying.</p>
+        <ul class="provider-list">
+            <li th:each="link : ${selectedPreset.paymentLinks}">
+                <div>
+                    <strong th:text="${link.provider}">BSES</strong>
+                    <p class="hint" th:if="${link.note != null}" th:text="${link.note}">Official portal</p>
+                </div>
+                <a class="btn-secondary" th:href="${link.url}" target="_blank" rel="noopener noreferrer" th:text="#{meter.payPortal}">Pay on Official Site</a>
+            </li>
+        </ul>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script th:src="@{/js/meter.js}"></script>
+</body>
+</html>

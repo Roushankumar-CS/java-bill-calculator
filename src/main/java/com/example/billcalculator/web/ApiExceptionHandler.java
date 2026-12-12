@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 /**
  * Maps validation and malformed-JSON errors on the API to clean HTTP 400 responses.
  */
-@RestControllerAdvice(assignableTypes = {BillApiController.class, ToolkitApiController.class})
+@RestControllerAdvice(assignableTypes = {BillApiController.class, ToolkitApiController.class, MeterApiController.class})
 public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

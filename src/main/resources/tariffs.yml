@@ -9,6 +9,13 @@ tariff:
       source-note: "Illustrative educational sample inspired by typical urban LT/HT brackets; not an official DISCOM tariff."
       double-slabs-for-bi-monthly: false
       sunlight-hours-per-day: 5.2
+      payment-links:
+        - provider: "BSES Rajdhani / Yamuna (BRPL / BYPL)"
+          url: "https://www.bsesdelhi.com"
+          note: "Official BSES Delhi consumer & quick-pay portal"
+        - provider: "Tata Power-DDL (TPDDL)"
+          url: "https://www.tatapower-ddl.com"
+          note: "Official Tata Power Delhi Distribution portal"
       categories:
         DOMESTIC:
           fixed-charge-type: PER_KW
@@ -93,6 +100,10 @@ tariff:
       source-note: "Illustrative educational sample with higher upper-tier rates and electricity duty; verify with MSEDCL/BEST."
       double-slabs-for-bi-monthly: false
       sunlight-hours-per-day: 5.3
+      payment-links:
+        - provider: "MSEDCL (Mahavitaran)"
+          url: "https://wss.mahadiscom.in"
+          note: "Official Maharashtra State Electricity Distribution Web Self Service"
       categories:
         DOMESTIC:
           fixed-charge-type: FLAT
@@ -176,6 +187,10 @@ tariff:
       source-note: "Illustrative educational sample with per-kW fixed charges and low-usage subsidy; verify with BESCOM/ESCOM."
       double-slabs-for-bi-monthly: false
       sunlight-hours-per-day: 5.4
+      payment-links:
+        - provider: "BESCOM (Bangalore Electricity Supply)"
+          url: "https://www.bescom.co.in"
+          note: "Official BESCOM online bill payment portal"
       categories:
         DOMESTIC:
           fixed-charge-type: PER_KW
@@ -254,6 +269,10 @@ tariff:
       source-note: "Illustrative educational sample using bi-monthly slab doubling and first-100-units subsidy; verify with TANGEDCO."
       double-slabs-for-bi-monthly: true
       sunlight-hours-per-day: 5.5
+      payment-links:
+        - provider: "TNPDCL / TANGEDCO (TNEB)"
+          url: "https://www.tnpdcl.org"
+          note: "Official Tamil Nadu Power Distribution Corporation portal"
       categories:
         DOMESTIC:
           fixed-charge-type: FLAT
@@ -337,6 +356,10 @@ tariff:
       source-note: "Illustrative educational sample with FPPCA adjustment and flat rebate; verify with WBSEDCL/CESC."
       double-slabs-for-bi-monthly: false
       sunlight-hours-per-day: 4.6
+      payment-links:
+        - provider: "WBSEDCL (West Bengal State Electricity)"
+          url: "https://www.wbsedcl.in"
+          note: "Official WBSEDCL online bill payment portal"
       categories:
         DOMESTIC:
           fixed-charge-type: PER_KW

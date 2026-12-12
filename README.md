@@ -6,17 +6,18 @@ A production-quality **Java 21 / Spring Boot 3** electricity bill calculator and
 
 ## Features
 
-- **7 Interactive Toolkit Pages**:
+- **8 Interactive Toolkit Pages**:
   1. **Bill Calculator (`/`)**: State preset or in-browser **Custom Tariff**, Consumer Category (`Domestic`, `Commercial`, `Agriculture`, `Small Industry`), Sanctioned Load (kW), Monthly or Bi-Monthly period, Time-of-Day (`peak` / `normal` / `off-peak`) mode, effective Rs/unit, plain-language explanation, **PDF download**, **Copy Summary**, **WhatsApp Share**, and **last-5 history** in `localStorage`.
-  2. **Appliance Estimator (`/appliances`)**: YAML-configured appliances with editable wattage, daily hours, and quantity; computes monthly kWh, estimated bill, and highest-to-lowest cost ranking.
-  3. **Bill Reverse Calculator (`/reverse`)**: Binary search over any state/category tariff to estimate units consumed from a bill amount.
-  4. **Savings Planner (`/savings`)**: Target bill analyzer + interactive what-if sliders showing kWh and Rs/month saved.
-  5. **Rooftop Solar Estimator (`/solar`)**: Monthly kWh generation, bill savings, payback years, and annual CO₂ avoided, with net-metering & subsidy notes.
-  6. **State Comparison (`/compare`)**: Ranked comparison table + bar chart across all configured state presets.
-  7. **Slab Visualizer (`/visualizer`)**: Interactive cost-vs-units (`0–600` kWh) chart highlighting slab & subsidy boundaries.
+  2. **Smart Meter Reading (`/meter`)**: Manual previous/current meter reading entry, automatic unit consumption calculation, photo upload & live camera capture, browser OCR reading detection with manual confirmation/editing, bill breakdown & PDF download, and official DISCOM payment portal links.
+  3. **Appliance Estimator (`/appliances`)**: YAML-configured appliances with editable wattage, daily hours, and quantity; computes monthly kWh, estimated bill, and highest-to-lowest cost ranking.
+  4. **Bill Reverse Calculator (`/reverse`)**: Binary search over any state/category tariff to estimate units consumed from a bill amount.
+  5. **Savings Planner (`/savings`)**: Target bill analyzer + interactive what-if sliders showing kWh and Rs/month saved.
+  6. **Rooftop Solar Estimator (`/solar`)**: Monthly kWh generation, bill savings, payback years, and annual CO₂ avoided, with net-metering & subsidy notes.
+  7. **State Comparison (`/compare`)**: Ranked comparison table + bar chart across all configured state presets.
+  8. **Slab Visualizer (`/visualizer`)**: Interactive cost-vs-units (`0–600` kWh) chart highlighting slab & subsidy boundaries.
 - **Indian Billing Rules**: Telescopic slabs, flat or per-kW fixed/demand charges, positive/negative FPPCA (paise/unit), electricity duty (%), meter rent, other charges, bi-monthly slab doubling flag, free-unit / flat-discount subsidy rules, ToD multipliers, and nearest-rupee rounding (`BigDecimal`, `HALF_UP`, 2 decimals).
-- **Polish & Accessibility**: Mobile-first (`360px+`), Light/Dark mode toggle, English & Hindi (`?lang=en` / `?lang=hi`) language toggle, term tooltips, and `/about` glossary.
-- **JSON API & OpenAPI Docs**: `/swagger-ui.html`, `GET /api/states`, `POST /api/calculate`, `POST /api/appliances/estimate`, `POST /api/solar/estimate`, and `GET /actuator/health`.
+- **Polish & Accessibility**: Mobile-first (`360px+`), Light/Dark mode toggle, optional **Easy Read (Senior Mode)** accessibility toggle, English & Hindi (`?lang=en` / `?lang=hi`) language toggle, term tooltips, and `/about` glossary.
+- **JSON API & OpenAPI Docs**: `/swagger-ui.html`, `GET /api/states`, `POST /api/calculate`, `POST /api/meter/calculate`, `POST /api/meter/parse-ocr`, `POST /api/appliances/estimate`, `POST /api/solar/estimate`, and `GET /actuator/health`.
 
 ## Screenshots
 

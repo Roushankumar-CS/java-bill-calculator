@@ -112,3 +112,27 @@
     recordCurrentBill();
     renderHistory();
 })();
+
+(function () {
+    const SENIOR_KEY = "ebill_senior_mode";
+
+    function applySeniorState(enabled) {
+        if (enabled) {
+            document.documentElement.setAttribute("data-senior", "true");
+        } else {
+            document.documentElement.removeAttribute("data-senior");
+        }
+        const btn = document.getElementById("seniorToggle");
+        if (btn) {
+            btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+        }
+    }
+
+    applySeniorState(localStorage.getItem(SENIOR_KEY) === "true");
+
+    window.toggleSeniorMode = function () {
+        const next = document.documentElement.getAttribute("data-senior") !== "true";
+        applySeniorState(next);
+        localStorage.setItem(SENIOR_KEY, next ? "true" : "false");
+    };
+})();
